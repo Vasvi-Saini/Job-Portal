@@ -1,0 +1,91 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model Job {
+  id              String @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  description     String
+  location        String
+  salary          Int
+  employment_type String @default("fulltime")
+  job_type        String @default("onsite")
+}
+
+model User {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  email       String        @unique
+  password    String
+  role        String?
+  company     Company?
+  Application Application[]
+  // resume   Resume?
+  review      Review[]
+}
+
+model Company {
+  id          String     @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  description String
+  OwnerId     String     @unique @db.ObjectId
+  Owner       User       @relation(fields: [OwnerId], references: [id])
+  jobs        Openings[]
+}
+
+// model Resume {
+//   id             String @id @default(auto()) @map("_id") @db.ObjectId
+//   qualifications String
+//   education      String
+//   cgpa           String
+//   graduationYear String
+//   ownerID        String @unique @db.ObjectId
+//   owner          User   @relation(fields: [ownerID], references: [id])
+// }
+
+model Openings {
+  id              String        @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  description     String
+  location        String
+  salary          Int
+  employment_type String        @default("Fulltime")
+  job_type        String        @default("Onsite")
+  company_id      String        @db.ObjectId // user.company.id
+  company         Company       @relation(fields: [company_id], references: [id])
+  applications    Application[] 
+}
+
+model Review {
+  id         String @id @default(auto()) @map("_id") @db.ObjectId
+  content    String
+  user_id    String @db.ObjectId
+  user       User   @relation(fields: [user_id], references: [id])
+  company_id String
+}
+
+model Application {
+  id      String   @id @default(auto()) @map("_id") @db.ObjectId
+  user_id String   @db.ObjectId // who applied
+  user    User     @relation(fields: [user_id], references: [id])
+  job_id  String   @db.ObjectId // on which job he applied  // since relation bnana h isliy db.ObjextiD
+  job     Openings @relation(fields: [job_id], references: [id])
+  @@unique([user_id, job_id])
+}
+
+
+
+
+// type OpeningWithCompany = Openings & Company;
+//we did job k liy applications yestreday on the jobs listed page now we are getting jobs applied by the curretn user 
